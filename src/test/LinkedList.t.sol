@@ -119,6 +119,22 @@ contract LinkedListTest is DSTest, MemoryBrutalizer {
         assertEq(ctr, 7);
     }
 
+    function testLinkedListGas() public {
+        LinkedList pa = LinkedListLib.newLinkedList(0x20);
+        for (uint256 i; i < 2; i++) {
+            U256 memory b = U256({value: 100 + i, next: 0});
+            pa = pa.push_and_link(pointer(b));
+        }
+
+        uint256 g0 = gasleft();
+        bytes32 element = pa.head();
+        uint256 g1 = gasleft();
+        (, element) = pa.next(element);
+        uint256 g2 = gasleft();
+        emit log_named_uint("get head gas", g0 - g1);
+        emit log_named_uint("get next gas", g1 - g2);
+    }
+
 
     function pointer(U256 memory a) internal pure returns (bytes32 ptr) {
         assembly {
